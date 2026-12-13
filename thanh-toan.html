@@ -470,20 +470,10 @@ footer a{color:var(--muted)}
           <div class="card">
             <div class="step">Bước 1</div>
             <h2>Thông tin của bạn</h2>
-            <p class="hint">Bài học và Hồ sơ EDD sẽ gửi về email bạn đăng ký. Số điện thoại dùng để hỗ trợ qua Zalo khi cần, còn ngày giờ sinh là căn cứ lập tấm bản đồ riêng cho bạn.</p>
+            <p class="hint">Bài học và Hồ sơ EDD sẽ gửi về email bạn đăng ký. Số điện thoại dùng để hỗ trợ qua Zalo khi cần. Ngày giờ sinh bạn điền ngay sau khi thanh toán, chỉ mất khoảng 2 phút.</p>
             <div class="field"><label for="c-name">Họ và tên</label><input id="c-name" name="fullname" autocomplete="name" placeholder="Nguyễn Thị Hoa"><small class="err">Bạn nhập họ và tên nhé.</small></div>
             <div class="field"><label for="c-phone">Số điện thoại có Zalo</label><input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx"><small class="err">Số điện thoại chưa đúng, kiểm tra lại giúp mình.</small></div>
             <div class="field"><label for="c-email">Email nhận bài học và Hồ sơ EDD</label><input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="ban@gmail.com"><small class="err">Email chưa đúng, kiểm tra lại giúp mình.</small></div>
-            <div class="field" id="f-gender"><span class="lbl">Giới tính</span>
-              <div class="pills"><label class="pill"><input type="radio" name="gender" value="Nữ"><span>Nữ</span></label><label class="pill"><input type="radio" name="gender" value="Nam"><span>Nam</span></label></div>
-              <small class="err">Bạn chọn giới tính nhé.</small></div>
-            <div class="field" id="f-date"><span class="lbl">Ngày sinh (dương lịch)</span>
-              <div class="three"><select name="day" aria-label="Ngày"><option value="">Ngày</option></select><select name="month" aria-label="Tháng"><option value="">Tháng</option></select><select name="year" class="y" aria-label="Năm"><option value="">Năm</option></select></div>
-              <small class="err">Ngày sinh chưa đúng, kiểm tra lại giúp mình.</small></div>
-            <div class="field" id="f-hour"><label for="c-hour">Giờ sinh (khung 2 tiếng)</label>
-              <select name="hour" id="c-hour"><option value="">Chọn khung giờ sinh</option></select>
-              <small class="err">Bạn chọn khung giờ sinh nhé.</small>
-              <p class="fine">Chưa chắc chắn giờ sinh? Bạn có thể xem lại giấy khai sinh hoặc hỏi người thân để chọn khung 2 tiếng gần nhất. Nếu cần tư vấn thêm, nhắn Zalo 0986150101.</p></div>
             <div class="prod">
               <div class="cover">EDD<br>Foundation™</div>
               <div class="prod-t"><b>EDD Foundation™</b><span>6 bài giải mã · Hồ sơ EDD tính tay (&gt;20 trang) theo ngày giờ sinh, gửi qua email vào Ngày 7</span></div>
@@ -565,7 +555,7 @@ footer a{color:var(--muted)}
           <button class="btn-gold" type="submit" id="btn-order">Tiếp tục và hiện mã QR thanh toán →</button>
           <div class="form-err" id="form-err"></div>
           <ul class="ticks">
-            <li>Ngày giờ sinh dùng để lập Hồ sơ cá nhân của bạn</li>
+            <li>Ngày giờ sinh điền ngay sau khi thanh toán (khoảng 2 phút)</li>
             <li>Hồ sơ tính tay (&gt;20 trang), gửi qua email vào Ngày 7</li>
             <li>Hoàn tiền 100% trong 5 ngày, không cần lý do (khóa học và Hồ sơ)</li>
             <li>Tự động xác nhận và mở trang vào học ngay sau khi chuyển khoản</li>
@@ -646,31 +636,6 @@ footer a{color:var(--muted)}
   ['fullname', 'phone', 'email'].forEach(function (n) { el[n].addEventListener('input', function () { setErr(el[n], ''); }); });
   function setErr(input, msg) { var f = input.closest('.field'); f.classList.toggle('bad', !!msg); if (msg) f.querySelector('.err').textContent = msg; }
 
-  /* ---------- Ngày giờ sinh (bắt buộc: bản đồ cần đủ 4 trụ năm, tháng, ngày, giờ) ---------- */
-  (function fillBirth() {
-    var d = el.day, m = el.month, y = el.year, h = el.hour, i, yr = new Date().getFullYear();
-    for (i = 1; i <= 31; i++) d.add(new Option(i, i));
-    for (i = 1; i <= 12; i++) m.add(new Option('Tháng ' + i, i));
-    for (i = yr - 15; i >= 1930; i--) y.add(new Option(i, i));
-    E.HOURS.forEach(function (x) { if (x[0] !== 'unknown') h.add(new Option(x[1], x[0])); });
-    var sv = E.store('edd_birth');                      // khách quay lại: điền sẵn, không bắt nhập lại
-    if (sv) {
-      Array.prototype.forEach.call(form.querySelectorAll('input[name=gender]'), function (r) { r.checked = r.value === sv.gender; });
-      d.value = sv.day || ''; m.value = sv.month || ''; y.value = sv.year || ''; h.value = sv.hour === 'unknown' ? '' : (sv.hour || '');
-    }
-  })();
-  function birthData() {
-    var g = form.querySelector('input[name=gender]:checked');
-    return { gender: g ? g.value : '', day: +el.day.value, month: +el.month.value, year: +el.year.value, hour: el.hour.value };
-  }
-  function birthDateOk(b) { var dt = new Date(b.year, b.month - 1, b.day); return !!(b.day && b.month && b.year && dt.getFullYear() === b.year && dt.getMonth() === b.month - 1 && dt.getDate() === b.day); }
-  form.addEventListener('change', function (ev) {
-    var n = ev.target.name;
-    if (n === 'gender') $('f-gender').classList.remove('bad');
-    if (n === 'day' || n === 'month' || n === 'year') $('f-date').classList.remove('bad');
-    if (n === 'hour') $('f-hour').classList.remove('bad');
-  });
-
   /* ---------- Bước 2: tài liệu thêm ---------- */
   function picked() { return Array.prototype.map.call(form.querySelectorAll('.bump input:checked'), function (i) { return i.value; }); }
   function totalNow() { return picked().reduce(function (s, k) { return s + E.priceOf(k); }, P.price); }
@@ -690,7 +655,7 @@ footer a{color:var(--muted)}
   renderSum();
 
   // AddToCart: lần đầu khách sửa thông tin của mình trên trang này (không bắn khi tick tài liệu thêm).
-  var CART_FIELDS = ['fullname', 'phone', 'email', 'gender', 'day', 'month', 'year', 'hour'];
+  var CART_FIELDS = ['fullname', 'phone', 'email'];
   ['input', 'change'].forEach(function (evt) {
     form.addEventListener(evt, function (e) {
       if (CART_FIELDS.indexOf(e.target.name) < 0) return;
@@ -716,11 +681,6 @@ footer a{color:var(--muted)}
     if (name.length < 2) { setErr(el.fullname, 'Bạn nhập họ và tên nhé.'); ok = false; }
     if (!phone) { setErr(el.phone, 'Số điện thoại chưa đúng, kiểm tra lại giúp mình.'); ok = false; }
     if (!E.validEmail(email)) { setErr(el.email, 'Email chưa đúng, kiểm tra lại giúp mình.'); ok = false; }
-    ['f-gender', 'f-date', 'f-hour'].forEach(function (id) { $(id).classList.remove('bad'); });
-    var bd = birthData();
-    if (!bd.gender) { $('f-gender').classList.add('bad'); ok = false; }
-    if (!birthDateOk(bd)) { $('f-date').classList.add('bad'); ok = false; }
-    if (!bd.hour) { $('f-hour').classList.add('bad'); ok = false; }
     if (!ok) { var bad = form.querySelector('.field.bad input, .field.bad select'); if (bad) { bad.focus(); bad.scrollIntoView({ block: 'center' }); } return; }
     if (E.emailGuard(el.email)) { el.email.focus(); el.email.scrollIntoView({ block: 'center' }); return; }
     if (E.NO_API) { formErr('Cổng thanh toán đang bảo trì vài phút. Nhắn Zalo ' + C.HOTLINE + ' để đội ngũ giữ chỗ cho bạn.'); console.error('[EDD] Chưa điền API_URL trong cấu hình.'); return; }
@@ -730,12 +690,10 @@ footer a{color:var(--muted)}
     E.store('edd_lead', lead);
     var ctx = E.context();
     busy(true);
-    E.api('create', { name: name, phone: phone, email: email, items: picked(), leadId: lead.leadId, birth: bd,
+    E.api('create', { name: name, phone: phone, email: email, items: picked(), leadId: lead.leadId,
       utm: ctx.utm, fbp: ctx.fbp, fbc: ctx.fbc, ua: ctx.ua, url: ctx.url })
       .then(function (o) {
         remember(o);
-        E.store('edd_birth', bd);                                   // điền sẵn lần sau
-        E.store('edd_birth_pending', { code: o.code, birth: bd });  // /cam-on tự gửi lại nếu máy chủ chưa lưu
         E.track('AddPaymentInfo', { content_ids: o.items.map(function (i) { return E.idOf(i.key); }), content_type: 'product', value: o.total, currency: 'VND', num_items: o.items.length }, o.code);
         showPay(o);
       })
